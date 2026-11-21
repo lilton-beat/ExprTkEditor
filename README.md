@@ -129,7 +129,7 @@ Things to know:
 
 ## Building
 
-1. Clone the repository.
+1. Clone the repository. **Note:** the project's precompiled header file (PCH file) has not been included due to its size.
 2. Make sure `exprtk.hpp` is on the project's include path.
 3. Open the project in C++ Builder and enable C++17.
 4. Ensure the RTF guide is added to the project resources under the name `FunctionLibraryGuide` (type `RCDATA`), otherwise the User Guide button will fail.
