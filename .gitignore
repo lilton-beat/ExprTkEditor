@@ -1,0 +1,38 @@
+# RAD Studio specific files
+*.cbproj
+*.cbproj.local
+*.cbproj.bak
+*.dsk
+*.local
+*.identcache
+*.tvsconfig
+
+# C++ Builder generated files
+*.exe
+*.dll
+*.bpl
+*.obj
+*.lib
+*.tds
+*.res
+*.pch
+*.il?
+*.csm
+*.map
+*.cfg
+
+# Backup files
+*.~*
+*.bak
+
+# Code files
+ExpressionEditorPCH1.h
+exprtk.hpp
+
+# Build directories
+Win64x/Debug/
+Win64x/Release/
+
+# OS generated files
+Thumbs.db
+.DS_Store
