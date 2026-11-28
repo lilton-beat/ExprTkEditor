@@ -19,7 +19,7 @@ class ExprContext
         std::string params;
         std::string body;
     };
-  public:
+
     // ExprContext is not thread-safe or re-entrant.
     explicit ExprContext(const std::string &directory);
 
@@ -35,8 +35,6 @@ class ExprContext
     bool addVariable(const std::string &name, double initialValue = 0.0);
 
     bool setVariable(const std::string &name, double value);
-
-    bool setVariableValue(const std::string &name, double value);
 
     // ---------------------------------------------------------------
     // Named arrays/vectors
@@ -69,8 +67,6 @@ class ExprContext
     bool evaluatePrepared(const std::string &key, double &result);
 
     bool evaluate(const std::string &expressionText, double &result);
-
-    // Add these to the public section of ExprContext, after prepareExpression()
 
     // Prepare multiple expressions for batch evaluation
     bool prepareExpressions(const std::vector<std::string> &expressionTexts);
@@ -130,14 +126,16 @@ class ExprContext
     const exprtk::symbol_table<double> &getSymbolTable() const
     {
         return m_symbolTable;
-    }
+	}
+
   private:
+
     using Expression = exprtk::expression<double>;
 
     using Parser = exprtk::parser<double>;
 
     class UserFunction;
-  private:
+
     bool compileText(const std::string &text, Expression &expression);
 
     bool parseFunctionDef(
@@ -160,7 +158,7 @@ class ExprContext
     void clearPreparedExpressions();
 
     bool collectFunctionRuntimeError();
-  private:
+
     std::string m_directory;
 
     std::map<std::string, double> m_variableValues;

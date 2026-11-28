@@ -43,22 +43,27 @@ class TExpressionEditorForm : public TForm
 
   private: // User declarations
 	ExprContext ctx;
-	std::string mockName;
-	std::string mockExpression;
 	void __fastcall UpdateListBox();
-	std::string UniToStd(const UnicodeString& ustr);
-	System::UnicodeString StdToUni(const std::string& str);
+	static std::string UniToStd(const UnicodeString& ustr);
+	static System::UnicodeString StdToUni(const std::string& str);
 	double WaveH, WaveP, WaveD, WindS, WindD, WindG;
     void __fastcall TestExpression();
-    TUGForm* UGForm;
+	TUGForm* UGForm;
+	static const String ScriptDir;
+    void __fastcall ReportInitError(
+	const char*, const std::string&);
+
   public: // User declarations
 	__fastcall TExpressionEditorForm(TComponent* Owner);
-    __fastcall ~TExpressionEditorForm();
+	__fastcall ~TExpressionEditorForm();
+    static std::string TrimCopy(const std::string &);
 };
 //---------------------------------------------------------------------------
 extern PACKAGE TExpressionEditorForm* ExpressionEditorForm;
 //---------------------------------------------------------------------------
 #endif
+
+
 
 /*
 Test on these:

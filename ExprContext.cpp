@@ -231,11 +231,6 @@ bool ExprContext::setVariable(const std::string &name, double value)
     return true;
 }
 
-bool ExprContext::setVariableValue(const std::string &name, double value)
-{
-    return setVariable(name, value);
-}
-
 // ---------------------------------------------------------------------------
 // Arrays / vectors
 // ---------------------------------------------------------------------------
@@ -883,7 +878,8 @@ bool ExprContext::functionNameAlreadyUsed(const std::string &name) const
 
 void ExprContext::clearPreparedExpressions()
 {
-    m_preparedExpressions.clear();
+	m_preparedExpressions.clear();
+    m_preparedKeys.clear();
 }
 
 bool ExprContext::collectFunctionRuntimeError()

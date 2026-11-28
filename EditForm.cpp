@@ -20,15 +20,18 @@
 #pragma resource "*.dfm"
 TExpressionEditorForm* ExpressionEditorForm;
 //---------------------------------------------------------------------------
+const String TExpressionEditorForm::ScriptDir =
+	L"C:\\WeatherFiles\\WeatherNavigator\\ExpressionScripts";
+
 __fastcall TExpressionEditorForm::TExpressionEditorForm(TComponent* Owner) :
-    TForm(Owner), ctx("C:\\WeatherFiles\\WeatherNavigator\\ExpressionScripts"), UGForm(nullptr)
+	TForm(Owner), ctx(UniToStd(ScriptDir)),
+	UGForm(nullptr)
 {
 }
 
 __fastcall TExpressionEditorForm::~TExpressionEditorForm()
 {
-    if (UGForm)
-    {
+    if (UGForm) {
         delete UGForm;
         UGForm = nullptr;
     }
@@ -60,19 +63,30 @@ void __fastcall TExpressionEditorForm::FormCreate(TObject* Sender)
 
     UpdateListBox();
 
-    ctx.addVariable("WaveH", WaveH);
-    ctx.addVariable("WaveD", WaveD);
-    ctx.addVariable("WaveP", WaveP);
-    ctx.addVariable("WindS", WindS);
-    ctx.addVariable("WindD", WindD);
-    ctx.addVariable("WindG", WindG);
-    ctx.addArray("array", 100); // Maximum 100 parameters
+    struct VarInit { const char* name; double value; };
+
+    const VarInit variables[] = {
+        { "WaveH", WaveH }, { "WaveD", WaveD }, { "WaveP", WaveP },
+        { "WindS", WindS }, { "WindD", WindD }, { "WindG", WindG }
+    };
+
+    for (const VarInit &v : variables) {
+        if (!ctx.addVariable(v.name, v.value)) {
+            ReportInitError("variable", v.name);
+            return;
+        }
+    }
+
+    if (!ctx.addArray("array", 100)) {   // Maximum 100 parameters
+        ReportInitError("array", "array");
+        return;
+    }
 
     if (!ctx.compileAll()) {
         OutputMemo->Lines->Clear();
         OutputMemo->Lines->Add("ERROR: Failed to compile all expressions:");
         OutputMemo->Lines->Add(ctx.lastError().c_str());
-        return; // Stop if compilation fails
+        return;
     }
 
     OutputMemo->Lines->Clear();
@@ -83,7 +97,7 @@ void __fastcall TExpressionEditorForm::UpdateListBox()
 {
     std::vector<std::string> tempS = ctx.listFunctions();
     ListBox1->Items->Clear();
-    for (int z = 0; z < tempS.size(); z++) {
+	for (std::size_t z = 0; z < tempS.size(); z++) {
         ListBox1->Items->Add(UnicodeString(tempS[z].c_str()));
     }
 }
@@ -94,10 +108,7 @@ void __fastcall TExpressionEditorForm::ListBox1DblClick(TObject* Sender)
     if (ListBox1->ItemIndex != -1) {
         String fileName = ListBox1->Items->Strings[ListBox1->ItemIndex];
 
-        String basePath =
-            L"C:\\WeatherFiles\\WeatherNavigator\\ExpressionScripts\\";
-
-        String fullPath = basePath + fileName + L".expr";
+		String fullPath = ScriptDir + L"\\" + fileName + L".expr";
 
         if (FileExists(fullPath)) {
             Memo1->Lines->LoadFromFile(fullPath, TEncoding::UTF8);
@@ -111,7 +122,7 @@ void __fastcall TExpressionEditorForm::ListBox1DblClick(TObject* Sender)
 
 void __fastcall TExpressionEditorForm::TestButtonClick(TObject* Sender)
 {
-    TestExpression();
+	TestExpression();
 }
 //---------------------------------------------------------------------------
 
@@ -124,22 +135,31 @@ void __fastcall TExpressionEditorForm::SaveButtonClick(TObject* Sender)
         return;
     }
 
-    std::string text = UniToStd(definition);
+	std::string text = UniToStd(definition);
 
-    std::regex pattern("^Function\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*"
-                       "\\(([^)]*)\\)");
+    // Capture name, parameter list, and body (including braces).
+    std::regex pattern(
+        "^Function\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*"
+        "\\(([^)]*)\\)\\s*"
+        "\\{([\\s\\S]*)\\}\\s*$");
 
     std::smatch match;
 
-    if (!std::regex_search(text, match, pattern)) {
-        ShowMessage("Could not find a valid function name.");
+    if (!std::regex_match(text, match, pattern)) {
+        ShowMessage("Invalid function definition. Expected:\n\n"
+                    "Function Name(param1, param2)\n{\n    body\n}");
         return;
     }
 
     const std::string functionName = match[1].str();
+    const std::string params       = TrimCopy(match[2].str());
+	const std::string body         = TrimCopy(match[3].str());
 
-    if (!ctx.saveExpression(functionName, text)) {
-        ShowMessage("Failed to save " + String(functionName.c_str()) + ".expr");
+    // saveFunctionDef() re-parses the reconstructed definition and
+    // rejects malformed ones before touching the file system.
+    if (!ctx.saveFunctionDef(functionName, params, body)) {
+        ShowMessage("Invalid function definition:\n" +
+                    String(ctx.lastError().c_str()));
         return;
     }
 
@@ -147,17 +167,10 @@ void __fastcall TExpressionEditorForm::SaveButtonClick(TObject* Sender)
     if (!ctx.compileAll()) {
         OutputMemo->Lines->Add("Function library failed to compile:");
         OutputMemo->Lines->Add(ctx.lastError().c_str());
-
         return;
     }
 
-    // Refresh the function list.
-    ListBox1->Items->Clear();
-
-    const std::vector<std::string> functions = ctx.listFunctions();
-
-    for (const std::string &name : functions)
-        ListBox1->Items->Add(name.c_str());
+    UpdateListBox();
 
     OutputMemo->Lines->Clear();
     OutputMemo->Lines->Add(
@@ -165,16 +178,10 @@ void __fastcall TExpressionEditorForm::SaveButtonClick(TObject* Sender)
 }
 //---------------------------------------------------------------------------
 
-//---------------------------------------------------------------------------
-
-
-std::string TExpressionEditorForm::UniToStd(
-    const System::UnicodeString &ustr)
+std::string TExpressionEditorForm::UniToStd(const System::UnicodeString &ustr)
 {
     const System::UTF8String utf8 = ustr;
-    return std::string(
-        utf8.c_str(),
-        utf8.c_str() + utf8.Length());
+    return std::string(utf8.c_str(), utf8.c_str() + utf8.Length());
 }
 
 System::UnicodeString TExpressionEditorForm::StdToUni(const std::string &str)
@@ -222,45 +229,34 @@ void __fastcall TExpressionEditorForm::DeleteButtonClick(TObject* Sender)
             return;
         }
 
-        OutputMemo->Lines->Clear();
-        OutputMemo->Lines->Add("Deleted " + StdToUni(functionName));
-        Memo1->Lines->Clear();
+		Memo1->Lines->Clear();
 
-    } else {
-        ShowMessage("Deletion canceled.");
-    }
-
-    //-----------------------------------------------------------------------
-
-    //-----------------------------------------------------------------------
+		} else {
+			ShowMessage("Deletion canceled.");
+			return;
+		}
 
     // Refresh the function list.
-    ListBox1->Items->Clear();
-
-    const std::vector<std::string> functions = ctx.listFunctions();
-
-    for (const std::string &name : functions)
-        ListBox1->Items->Add(name.c_str());
+	UpdateListBox();
 
     OutputMemo->Lines->Clear();
-    OutputMemo->Lines->Add("Deleted: " + String(functionName.c_str()));
+	OutputMemo->Lines->Add("Deleted: " + StdToUni(functionName));
 }
 //---------------------------------------------------------------------------
 
 void __fastcall TExpressionEditorForm::UserGuideButtonClick(TObject* Sender)
 {
-    if (!UGForm)
-    {
+    if (!UGForm) {
         UGForm = new TUGForm(nullptr);
-    }
+	}
 
-    TResourceStream* RtfStream = new TResourceStream((NativeUInt)HInstance,
-        L"FunctionLibraryGuide", RT_RCDATA);
+    TResourceStream* RtfStream =
+        new TResourceStream((NativeUInt)HInstance, L"MYUSERGUIDE", RT_RCDATA);
 
     try {
         UGForm->RichEdit1->Lines->LoadFromStream(RtfStream);
-    }
-    __finally {
+    } __finally
+    {
         delete RtfStream;
     }
 
@@ -271,7 +267,6 @@ void __fastcall TExpressionEditorForm::UserGuideButtonClick(TObject* Sender)
 
     UGForm->ShowModal();
 }
-
 
 //---------------------------------------------------------------------------
 
@@ -314,7 +309,7 @@ void __fastcall TExpressionEditorForm::TestExpression()
 
     if (testExpression.empty()) {
         OutputMemo->Lines->Add("Enter a test expression.");
-		return;
+        return;
     }
 
     // ------------------------------------------------------------
@@ -333,12 +328,11 @@ void __fastcall TExpressionEditorForm::TestExpression()
     // ------------------------------------------------------------
     OutputMemo->Lines->Add("Expression: " + TestExpressionEdit->Text);
 
-	OutputMemo->Lines->Add("Result: " + FloatToStr(result));
+    OutputMemo->Lines->Add("Result: " + FloatToStr(result));
 }
 
 void __fastcall TExpressionEditorForm::TestExpressionEditKeyDown(
-    TObject* Sender, WORD &Key, TShiftState Shift)
-
+	TObject* Sender, WORD &Key, TShiftState Shift)
 {
     if (Key == VK_RETURN) {
         Key = 0; // Prevent default behavior
@@ -346,4 +340,32 @@ void __fastcall TExpressionEditorForm::TestExpressionEditKeyDown(
     }
 }
 //---------------------------------------------------------------------------
+
+std::string TExpressionEditorForm::TrimCopy(const std::string &s)
+{
+    const std::size_t first = s.find_first_not_of(" \t\r\n");
+    if (first == std::string::npos)
+        return "";
+    const std::size_t last = s.find_last_not_of(" \t\r\n");
+    return s.substr(first, last - first + 1);
+}
+
+//---------------------------------------------------------------------------
+
+void __fastcall TExpressionEditorForm::ReportInitError(
+	const char* kind, const std::string& name)
+{
+    OutputMemo->Lines->Clear();
+    OutputMemo->Lines->Add(
+        (String("ERROR: Failed to register ") + kind + " '" +
+         name.c_str() + "':").c_str());
+    OutputMemo->Lines->Add(ctx.lastError().c_str());
+    OutputMemo->Lines->Add(
+        "Check for a .expr file in the function directory that "
+        "uses this name, then restart.");
+}
+
+
+
+
 

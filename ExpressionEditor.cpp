@@ -16,6 +16,9 @@
 //USEFORM("EditForm.cpp", ExpressionEditorForm);
 
 //---------------------------------------------------------------------------
+USEFORM("UserGuideForm.cpp", UGForm);
+USEFORM("EditForm.cpp", ExpressionEditorForm);
+//---------------------------------------------------------------------------
 int WINAPI _tWinMain(HINSTANCE, HINSTANCE, LPTSTR, int)
 {
     try
@@ -31,12 +34,8 @@ int WINAPI _tWinMain(HINSTANCE, HINSTANCE, LPTSTR, int)
 		// Set the VCL style
 		TStyleManager::TrySetStyle("Aqua Graphite");
 		// Create the main form
-		Application->CreateForm(
-            __classid(TExpressionEditorForm),
-            &ExpressionEditorForm);
-
-        // Start the VCL message loop
-        Application->Run();
+		Application->CreateForm(__classid(TExpressionEditorForm), &ExpressionEditorForm);
+		Application->Run();
 
         return 0;
     }
