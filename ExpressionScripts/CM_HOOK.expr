@@ -1,0 +1,4 @@
+Function CM_HOOK(WaveH, WindS)
+{
+WaveH <= 4.0 and WindS <= 60
+}

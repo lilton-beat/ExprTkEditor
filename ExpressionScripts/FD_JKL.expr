@@ -1,0 +1,6 @@
+Function FD_JKL(WaveH, WindS)
+{
+(WaveH <= 1.0 and WindS <= 12 * 3.6) ? 1.0 :
+((WaveH > 1.0 and WaveH <= 1.5) and WindS <= 10 * 3.6) ? 1.0 :
+0.0
+}

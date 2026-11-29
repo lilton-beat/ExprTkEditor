@@ -1,0 +1,4 @@
+Function SB_CLR(WaveH, WindS)
+{
+WaveH <= 2.5 and WindS <= 60
+}

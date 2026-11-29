@@ -1,0 +1,5 @@
+Function TR_CLV(WaveH, WindS)
+{
+//  * 3.6 m/s to km/hr
+WaveH <= 4.0 and WindS <= 20 * 3.6
+}

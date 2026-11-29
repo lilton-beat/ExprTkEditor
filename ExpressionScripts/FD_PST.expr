@@ -1,0 +1,6 @@
+Function FD_PST(WaveH, WindS)
+{
+(WaveH <= 2.0 and WindS <= 45) ? 1.0 :
+((WaveH > 2.0 and WaveH <= 2.5) and WindS <= 40) ? 1.0 :
+0.0
+}

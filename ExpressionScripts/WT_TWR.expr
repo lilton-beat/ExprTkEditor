@@ -1,0 +1,5 @@
+Function WT_TWR(WaveH, WindS)
+{
+//  * 3.6 m/s to km/hr
+WaveH <= 2.5 and WindS <= 14 * 3.6
+}

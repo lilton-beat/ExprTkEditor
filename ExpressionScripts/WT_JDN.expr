@@ -1,0 +1,5 @@
+Function WT_JDN(WaveH, WindS)
+{
+//  * 3.6 m/s to km/hr
+WaveH <= 2.0 and WindS <= 15 * 3.6
+}

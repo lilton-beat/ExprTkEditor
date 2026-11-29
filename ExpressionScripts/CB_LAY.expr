@@ -1,0 +1,7 @@
+Function CB_LAY(WaveH, WindS)
+{
+   (WaveH <= 1.5 and WindS <= 18 * 3.6) ? 1.0 :
+   (WaveH <= 2.0 and WindS <= 15 * 3.6) ? 1.0 :
+   (WaveH <= 2.5 and WindS <= 12 * 3.6) ? 1.0 :
+   0.0
+}

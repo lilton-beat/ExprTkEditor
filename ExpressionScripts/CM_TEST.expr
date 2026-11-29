@@ -1,0 +1,4 @@
+Function CM_TEST(WaveH, WindS)
+{
+WaveH <= 4.0 and WindS <= 60
+}

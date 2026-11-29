@@ -1,0 +1,4 @@
+Function FD_PTR(WaveH, WindS)
+{
+WaveH <= 2.5 and WindS <= 18 * 3.6
+}

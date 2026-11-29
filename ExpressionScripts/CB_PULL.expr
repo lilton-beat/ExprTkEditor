@@ -1,0 +1,6 @@
+Function CB_PULL(WaveH, WindS)
+{
+(WaveH <= 2.0 and WindS <= 14 * 3.6) ? 1.0 :
+((WaveH > 2.0 and WaveH <= 2.5) and WindS <= 11 * 3.6) ? 1.0 :
+0.0
+}

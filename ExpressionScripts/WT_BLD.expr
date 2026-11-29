@@ -1,0 +1,5 @@
+Function WT_BLD(WaveH, WindS)
+{
+//  * 3.6 m/s to km/hr
+WaveH <= 2.5 and WindS <= 10 * 3.6
+}

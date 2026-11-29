@@ -1,0 +1,4 @@
+Function LaySV_RAO(WaveH, WaveP)
+{
+WaveH <= (WaveP > 4.0) ? 3.0 * (1 - exp(-0.40 * (WaveP - 4.0))) : 0
+}

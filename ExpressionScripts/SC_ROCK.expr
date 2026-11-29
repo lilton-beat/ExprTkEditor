@@ -1,0 +1,5 @@
+Function SC_ROCK(WaveH, WindS)
+{
+//  * 3.6 m/s to km/hr
+WaveH <= 3.0 and WindS <= 18 * 3.6
+}

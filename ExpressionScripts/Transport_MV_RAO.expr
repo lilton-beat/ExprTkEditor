@@ -1,0 +1,4 @@
+Function Transport_MV_RAO(WaveH, WaveP)
+{
+WaveH <= (WaveP > 4.5) ? 2.2 * (1 - exp(-0.25 * (WaveP - 4.5))) : 0
+}

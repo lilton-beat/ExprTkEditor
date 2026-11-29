@@ -1,0 +1,7 @@
+Function FD_TRC(WaveH, WindS)
+{
+(WaveH <= 1.5 and WindS <= 15* 3.6) ? 1.0 :
+((WaveH > 1.5 and WaveH <= 2.0) and WindS <= 13 * 3.6) ? 1.0 :
+((WaveH > 2.0 and WaveH <= 2.5) and WindS <= 10 * 3.6) ? 1.0 :
+0.0
+}
