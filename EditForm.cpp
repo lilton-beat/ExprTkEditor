@@ -3,6 +3,9 @@
 // Main interface for the expression editor
 // Copyright 2026 Derek Birnie
 
+// Use of ExprTk subject to license
+// reference: https://www.partow.net/programming/exprtk/
+
 #include <vcl.h>
 #pragma hdrstop
 #include <vector>
@@ -274,10 +277,8 @@ void __fastcall TExpressionEditorForm::TestExpression()
 {
     OutputMemo->Lines->Clear();
 
-    // ------------------------------------------------------------
-    // Read the six test values from the grid.
-    // ------------------------------------------------------------
-    try {
+	// Read the six test values from the grid.
+	try {
         WaveH = StrToFloat(StringGrid1->Cells[1][0]);
         WaveD = StrToFloat(StringGrid1->Cells[1][1]);
         WaveP = StrToFloat(StringGrid1->Cells[1][2]);
@@ -290,11 +291,9 @@ void __fastcall TExpressionEditorForm::TestExpression()
         return;
     }
 
-    // ------------------------------------------------------------
-    // Update the ExprContext variables.
-    // These values are used by the already-compiled expression.
-    // ------------------------------------------------------------
-    if (!ctx.setVariable("WaveH", WaveH) || !ctx.setVariable("WaveD", WaveD) ||
+	// Update the ExprContext variables.
+	// These values are used by the already-compiled expression.
+	if (!ctx.setVariable("WaveH", WaveH) || !ctx.setVariable("WaveD", WaveD) ||
         !ctx.setVariable("WaveP", WaveP) || !ctx.setVariable("WindS", WindS) ||
         !ctx.setVariable("WindD", WindD) || !ctx.setVariable("WindG", WindG))
     {
@@ -312,10 +311,8 @@ void __fastcall TExpressionEditorForm::TestExpression()
         return;
     }
 
-    // ------------------------------------------------------------
-    // Compile/cache the test expression if necessary, then evaluate.
-    // ------------------------------------------------------------
-    double result = 0.0;
+	// Compile/cache the test expression if necessary, then evaluate.
+	double result = 0.0;
 
     if (!ctx.evaluate(testExpression, result)) {
         OutputMemo->Lines->Add("Test expression failed:");
@@ -323,10 +320,8 @@ void __fastcall TExpressionEditorForm::TestExpression()
         return;
     }
 
-    // ------------------------------------------------------------
-    // Display the result.
-    // ------------------------------------------------------------
-    OutputMemo->Lines->Add("Expression: " + TestExpressionEdit->Text);
+	// Display the result.
+	OutputMemo->Lines->Add("Expression: " + TestExpressionEdit->Text);
 
     OutputMemo->Lines->Add("Result: " + FloatToStr(result));
 }

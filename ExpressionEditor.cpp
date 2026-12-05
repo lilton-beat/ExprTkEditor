@@ -12,9 +12,6 @@
 #include "EditForm.h"
 #include "UserGuideForm.h"
 
-//USEFORM("UserGuideForm.cpp", UGForm);
-//USEFORM("EditForm.cpp", ExpressionEditorForm);
-
 //---------------------------------------------------------------------------
 USEFORM("UserGuideForm.cpp", UGForm);
 USEFORM("EditForm.cpp", ExpressionEditorForm);
@@ -23,17 +20,15 @@ int WINAPI _tWinMain(HINSTANCE, HINSTANCE, LPTSTR, int)
 {
     try
     {
-        // Set DPI awareness
+		// Set DPI awareness
         SetProcessDpiAwarenessContext(
             DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 
-        // Initialize the VCL application
         Application->Initialize();
         Application->MainFormOnTaskBar = true;
 
-		// Set the VCL style
 		TStyleManager::TrySetStyle("Aqua Graphite");
-		// Create the main form
+
 		Application->CreateForm(__classid(TExpressionEditorForm), &ExpressionEditorForm);
 		Application->Run();
 

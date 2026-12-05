@@ -1,6 +1,9 @@
 // ExprContext.cpp
-// Implementation methods for the expression editor
+// Main interface for the expression editor
 // Copyright 2026 Derek Birnie
+
+// Use of ExprTk subject to license
+// reference: https://www.partow.net/programming/exprtk/
 
 #include "ExprContext.h"
 #include <algorithm>
@@ -372,8 +375,8 @@ bool ExprContext::compileAll()
     m_lastError.clear();
     m_compiledValid = false;
 
-    // Compiled expressions refer to the existing function objects.
-    // Destroy them before rebuilding the function symbol table.
+	// Compiled expressions refer to the existing function objects,
+	// Destroy them before rebuilding the function symbol table
     clearPreparedExpressions();
 
     m_userFunctions.clear();
