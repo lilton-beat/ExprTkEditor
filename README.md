@@ -2,9 +2,9 @@
 
 A small Windows desktop tool, built with **C++ Builder (VCL)**, for writing, saving and testing user-defined functions written in the [ExprTk](https://github.com/ArashPartow/exprtk) expression language.
 
-It was created to support the *WeatherNavigator* project, an add-in to Microsoft Project where expressions defining limiting environmental conditions are evaluated against wave and wind historical time series, producing working time calendars. Allocating these calendars to individual tasks allows the overall environmental impact on the schedule to be modelled.
+It was created to support the **Weather Navigator** project, an add-in to Microsoft Project where expressions defining limiting environmental conditions are evaluated against wave and wind historical time series, producing working time calendars. Allocating these calendars to individual tasks allows the overall environmental impact on the schedule to be modelled. Weather Navigator is available in a separate repository.
 
-The editor and its `ExprContext` engine are in effect general-purpose and can be used for any set of named numeric inputs.
+The expression editor and its `ExprContext` engine are in effect general-purpose and can be used for any set of named numeric inputs.
 
 ## Features
 
