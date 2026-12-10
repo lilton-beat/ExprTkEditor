@@ -1,0 +1,22 @@
+================================================================================
+THIRD-PARTY LICENSE ACKNOWLEDGMENTS
+ExprTkEditor Project
+================================================================================
+
+This project uses the following third-party package. Please review its license
+before using or distributing this software.
+
+================================================================================
+
+1. ExprTk (exprtk.hpp; version not specified in this repository)
+   License: MIT License
+   Source: https://github.com/ArashPartow/exprtk
+   Description: Header-only C++ mathematical expression parsing and evaluation
+                library used by ExprTkEditor and ExprContext.
+
+================================================================================
+
+For the complete license text and current version information, visit the
+ExprTk project repository listed above.
+
+================================================================================
